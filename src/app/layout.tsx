@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 
@@ -9,9 +9,22 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Guitar Điện Studio — Cần đàn ảo 24 phím & Thư viện hợp âm",
+  title: "Guitar Điện Studio — Cần đàn ảo 24 phím & Giáo trình",
   description:
-    "Ứng dụng học guitar điện trực quan: tương tác cần đàn 24 phím, nghe tiếng nốt thực tế và tra cứu thế bấm hợp âm từ cơ bản đến nâng cao.",
+    "Ứng dụng học guitar điện trực quan: tương tác cần đàn 24 phím, 85 thế bấm hợp âm, giáo trình VexFlow & trình phát Tab Guitar Pro.",
+  appleWebApp: {
+    capable: true,
+    title: "Guitar Studio",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#F6F1E7",
 };
 
 export default function RootLayout({

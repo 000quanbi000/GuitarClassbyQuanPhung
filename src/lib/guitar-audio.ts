@@ -58,6 +58,16 @@ class ElectricGuitarAudioEngine {
 
     if (this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
+      // Play a 1-sample silent buffer to reliably unlock iOS Safari Web Audio on first tap
+      try {
+        const silent = this.ctx.createBuffer(1, 1, 22050);
+        const src = this.ctx.createBufferSource();
+        src.buffer = silent;
+        src.connect(this.ctx.destination);
+        src.start(0);
+      } catch {
+        // ignore
+      }
     }
     return this.ctx;
   }

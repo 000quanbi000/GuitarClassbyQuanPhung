@@ -203,8 +203,8 @@ export function ChordLibrary({
 
       {/* Main Split Layout: Chord Grid + Detailed Inspector */}
       <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Chord Cards */}
-        <div className="lg:col-span-7">
+        {/* Left: Chord Cards (shown below detail panel on mobile for instant viewing) */}
+        <div className="order-last lg:order-first lg:col-span-7">
           {filteredChords.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#DDD0BC] bg-[#F7F2E8] p-8 text-center text-sm text-[#74675A]">
               Không tìm thấy hợp âm phù hợp với &ldquo;{query}&rdquo;.
@@ -249,8 +249,8 @@ export function ChordLibrary({
           )}
         </div>
 
-        {/* Right: Selected Chord Detail Panel */}
-        <div className="lg:col-span-5">
+        {/* Right: Selected Chord Detail Panel (shown first on mobile!) */}
+        <div className="order-first lg:order-last lg:col-span-5">
           <div className="sticky top-6 rounded-2xl border border-[#E2D6C3] bg-[#F6EFE2] p-5">
             <div className="flex items-start justify-between gap-2">
               <div>

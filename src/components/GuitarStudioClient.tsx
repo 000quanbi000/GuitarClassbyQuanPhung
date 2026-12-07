@@ -100,8 +100,8 @@ export function GuitarStudioClient({ currentUser }: GuitarStudioClientProps) {
             </div>
           </div>
 
-          {/* Main Navigation Tabs */}
-          <nav className="flex flex-wrap items-center rounded-xl border border-[#DDD0BC] bg-[#EDE4D5] p-1 text-xs">
+          {/* Desktop Navigation Tabs (hidden on mobile; mobile uses bottom tab bar) */}
+          <nav className="hidden md:flex flex-wrap items-center rounded-xl border border-[#DDD0BC] bg-[#EDE4D5] p-1 text-xs">
             <button
               type="button"
               onClick={() => setActiveTab("practice")}
@@ -196,8 +196,8 @@ export function GuitarStudioClient({ currentUser }: GuitarStudioClientProps) {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      {/* Main Content (extra bottom padding on mobile for bottom nav bar) */}
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-3.5 py-5 pb-24 sm:px-6 md:py-8 md:pb-8">
         {activeTab === "practice" ? (
           <>
             <Fretboard24
@@ -223,6 +223,74 @@ export function GuitarStudioClient({ currentUser }: GuitarStudioClientProps) {
           <UserManagementSection currentUserId={currentUser.id} />
         ) : null}
       </main>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Điều hướng di động"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#E0D4C0] bg-[#FCF9F3]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(44,37,30,0.06)]"
+      >
+        <div
+          className={`grid ${isTeacher ? "grid-cols-4" : "grid-cols-3"} h-16 max-w-lg mx-auto`}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("practice");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold touch-manipulation transition ${
+              activeTab === "practice" ? "text-[#B5653B]" : "text-[#7A6D60]"
+            }`}
+          >
+            <Guitar className="h-5 w-5" />
+            Phòng tập
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("curriculum");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold touch-manipulation transition ${
+              activeTab === "curriculum" ? "text-[#B5653B]" : "text-[#7A6D60]"
+            }`}
+          >
+            <BookOpen className="h-5 w-5" />
+            Giáo trình
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("alphatab");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold touch-manipulation transition ${
+              activeTab === "alphatab" ? "text-[#B5653B]" : "text-[#7A6D60]"
+            }`}
+          >
+            <FileMusic className="h-5 w-5" />
+            Tab GP
+          </button>
+
+          {isTeacher && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("users");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold touch-manipulation transition ${
+                activeTab === "users" ? "text-[#B5653B]" : "text-[#7A6D60]"
+              }`}
+            >
+              <Users className="h-5 w-5" />
+              Học viên
+            </button>
+          )}
+        </div>
+      </nav>
     </div>
   );
 }

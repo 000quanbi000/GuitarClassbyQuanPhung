@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Volume2, Eye, EyeOff, RotateCcw } from "lucide-react";
 import {
   FretNoteInfo,
@@ -46,6 +46,14 @@ export function Fretboard24({
 
   const [lastPlayed, setLastPlayed] = useState<FretNoteInfo | null>(null);
   const [ringingKey, setRingingKey] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToFretZone = (ratio: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    el.scrollTo({ left: maxScroll * ratio, behavior: "smooth" });
+  };
 
   const tuning: Tuning = useMemo(
     () => TUNINGS.find((t) => t.id === tuningId) ?? TUNINGS[0],
@@ -324,8 +332,41 @@ export function Fretboard24({
         </div>
       )}
 
+      {/* Quick Fret Range Jump for Mobile / Narrow Screens */}
+      <div className="mt-4 flex items-center justify-between gap-2 lg:hidden">
+        <span className="text-[11px] font-medium text-[#74675A]">
+          Trượt nhanh vùng ngăn:
+        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => scrollToFretZone(0)}
+            className="rounded-lg border border-[#D8CBB6] bg-[#F6EFE2] px-2.5 py-1 text-[11px] font-semibold text-[#2C251E]"
+          >
+            Ngăn 0–7
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToFretZone(0.45)}
+            className="rounded-lg border border-[#D8CBB6] bg-[#F6EFE2] px-2.5 py-1 text-[11px] font-semibold text-[#2C251E]"
+          >
+            Ngăn 8–15
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToFretZone(1)}
+            className="rounded-lg border border-[#D8CBB6] bg-[#F6EFE2] px-2.5 py-1 text-[11px] font-semibold text-[#2C251E]"
+          >
+            Ngăn 16–24
+          </button>
+        </div>
+      </div>
+
       {/* 24-Fret Interactive Fretboard */}
-      <div className="mt-5 overflow-x-auto pb-3">
+      <div
+        ref={scrollRef}
+        className="mt-3 lg:mt-5 overflow-x-auto touch-pan-x pb-3"
+      >
         <div className="min-w-[1180px] select-none">
           {/* Fret Numbers Header */}
           <div className="flex items-center mb-1.5">
@@ -527,7 +568,7 @@ export function Fretboard24({
                             type="button"
                             onClick={() => handleFretClick(info)}
                             title={`Dây ${stringNumber}, Ngăn ${fret} — ${info.fullNote} (${info.solfege})`}
-                            className="relative flex-1 h-full flex items-center justify-center group focus:outline-none"
+                            className="relative flex-1 h-full flex items-center justify-center group touch-manipulation focus:outline-none"
                           >
                             <span
                               className={`flex h-6 min-w-[24px] px-1 items-center justify-center rounded-full text-[10px] font-bold transition-all ${

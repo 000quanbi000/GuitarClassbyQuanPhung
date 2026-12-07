@@ -66,10 +66,14 @@ export function LoginForm({ isDemoMode }: LoginFormProps) {
                   type="text"
                   required
                   autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="vd: hocvien1@guitar.vn"
-                  className="w-full rounded-xl border border-[#DDD0BC] bg-[#F7F2E8] pl-9 pr-3.5 py-2.5 text-sm text-[#2C251E] placeholder:text-[#9A8C7D] focus:border-[#B5653B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DDD0BC] bg-[#F7F2E8] pl-9 pr-3.5 py-2.5 text-base sm:text-sm text-[#2C251E] placeholder:text-[#9A8C7D] focus:border-[#B5653B] focus:outline-none"
                 />
               </div>
             </div>
@@ -87,7 +91,7 @@ export function LoginForm({ isDemoMode }: LoginFormProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Nhập mật khẩu..."
-                  className="w-full rounded-xl border border-[#DDD0BC] bg-[#F7F2E8] pl-9 pr-3.5 py-2.5 text-sm text-[#2C251E] placeholder:text-[#9A8C7D] focus:border-[#B5653B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DDD0BC] bg-[#F7F2E8] pl-9 pr-3.5 py-2.5 text-base sm:text-sm text-[#2C251E] placeholder:text-[#9A8C7D] focus:border-[#B5653B] focus:outline-none"
                 />
               </div>
             </div>
