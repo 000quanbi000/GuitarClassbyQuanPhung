@@ -133,28 +133,46 @@ class ElectricGuitarAudioEngine {
     startTimeOffset = 0,
     gainLevel = 0.7
   ): void {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.cleanCabFilter || !this.overdriveShaper) return;
+    try {
+      if (!Number.isFinite(frequency) || frequency < 20 || frequency > 10000) {
+        return;
+      }
+      const ctx = this.ensureContext();
+      if (!ctx || !this.cleanCabFilter || !this.overdriveShaper) return;
 
-    const buffer = this.createPluckBuffer(ctx, frequency, durationSec, tone);
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
+      const buffer = this.createPluckBuffer(ctx, frequency, durationSec, tone);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
 
-    const noteGain = ctx.createGain();
-    const startAt = ctx.currentTime + startTimeOffset;
-    noteGain.gain.setValueAtTime(0.0001, startAt);
-    noteGain.gain.linearRampToValueAtTime(gainLevel, startAt + 0.004);
-    noteGain.gain.exponentialRampToValueAtTime(0.001, startAt + durationSec);
+      const noteGain = ctx.createGain();
+      const startAt = Math.max(ctx.currentTime, ctx.currentTime + startTimeOffset);
+      const safeGain = Math.max(0.01, Math.min(1, gainLevel));
 
-    source.connect(noteGain);
-    if (tone === "overdrive") {
-      noteGain.connect(this.overdriveShaper);
-    } else {
-      noteGain.connect(this.cleanCabFilter);
+      noteGain.gain.setValueAtTime(0.0001, startAt);
+      noteGain.gain.linearRampToValueAtTime(safeGain, startAt + 0.004);
+      noteGain.gain.exponentialRampToValueAtTime(0.001, startAt + durationSec);
+
+      source.connect(noteGain);
+      if (tone === "overdrive") {
+        noteGain.connect(this.overdriveShaper);
+      } else {
+        noteGain.connect(this.cleanCabFilter);
+      }
+
+      source.onended = () => {
+        try {
+          source.disconnect();
+          noteGain.disconnect();
+        } catch {
+          // ignore cleanup errors
+        }
+      };
+
+      source.start(startAt);
+      source.stop(startAt + durationSec + 0.02);
+    } catch {
+      // Never crash UI if Web Audio is restricted or busy
     }
-
-    source.start(startAt);
-    source.stop(startAt + durationSec + 0.02);
   }
 
   public playChord(

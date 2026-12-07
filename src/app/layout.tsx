@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={beVietnamPro.variable}>
+    <html lang="vi" translate="no" className={beVietnamPro.variable}>
       <body className="min-h-screen bg-[#F6F1E7] text-[#2C251E] antialiased">
         {children}
       </body>
