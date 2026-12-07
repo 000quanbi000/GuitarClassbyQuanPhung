@@ -213,16 +213,7 @@ export function ChordLibrary({
             <div className="max-h-[580px] overflow-y-auto pr-1.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {filteredChords.map((chord) => {
                 const isSelected = selectedChord.id === chord.id;
-                const activeRootPc = rootFilter ?? selectedChord.rootPitchClass;
-  const rootColorChords = useMemo(() => {
-    return CHORDS.filter((c) => c.rootPitchClass === activeRootPc);
-  }, [activeRootPc]);
-
-  const activeRootLabel =
-    ROOT_FILTER_OPTIONS.find((r) => r.pitchClass === activeRootPc)?.label ??
-    selectedChord.root;
-
-  return (
+                return (
                   <button
                     key={chord.id}
                     type="button"
