@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --bg-beige: #f6f1e7;
+  --surface-cream: #fcf9f3;
+  --ink-primary: #2c251e;
+  --ink-secondary: #6e6256;
+  --accent-wood: #b5653b;
+}
+
+html,
+body {
+  background-color: var(--bg-beige);
+  color: var(--ink-primary);
+  font-family:
+    var(--font-be-vietnam),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle warm scrollbar for the 24-fret neck */
+::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ede4d5;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7b69d;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b09a7d;
+}
+
+/* alphaTab warm beige / terracotta playback cursor & loop selection */
+.at-cursor-bar {
+  background: rgba(181, 101, 59, 0.14);
+}
+
+.at-cursor-beat {
+  background: rgba(181, 101, 59, 0.85);
+  width: 3px;
+}
+
+.at-selection div {
+  background: rgba(181, 101, 59, 0.18);
+}
+
+.at-highlight * {
+  fill: #b5653b;
+  stroke: #b5653b;
+}
