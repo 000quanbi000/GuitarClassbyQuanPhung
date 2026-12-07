@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
 import {
   createCourse,
   listCoursesWithLessons,
 } from "@/lib/curriculum-store";
 
 export async function GET() {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
+  }
+
   try {
     const data = await listCoursesWithLessons();
     return NextResponse.json(data);
@@ -18,6 +24,17 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
+  }
+  if (currentUser.role !== "teacher") {
+    return NextResponse.json(
+      { error: "Học viên chỉ có quyền xem, không thể tạo khóa học." },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = (await request.json()) as {
       title?: string;

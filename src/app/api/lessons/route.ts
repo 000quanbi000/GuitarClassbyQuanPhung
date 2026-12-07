@@ -1,8 +1,20 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
 import { createLesson } from "@/lib/curriculum-store";
 import type { VexFlowExampleData } from "@/db/schema";
 
 export async function POST(request: Request) {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
+  }
+  if (currentUser.role !== "teacher") {
+    return NextResponse.json(
+      { error: "Học viên chỉ có quyền xem, không thể đăng hoặc sửa bài giảng." },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = (await request.json()) as {
       courseId?: number;

@@ -1,18 +1,38 @@
 "use client";
 
 import React, { useState } from "react";
-import { Music2, Zap, Radio, BookOpen, Guitar, FileMusic } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  Music2,
+  Zap,
+  Radio,
+  BookOpen,
+  Guitar,
+  FileMusic,
+  Users,
+  LogOut,
+  ShieldCheck,
+} from "lucide-react";
 import { CHORDS, ChordDefinition } from "@/data/chords";
 import { TUNINGS, getFretNote } from "@/lib/music-theory";
 import { GuitarTone, guitarAudio } from "@/lib/guitar-audio";
+import type { PublicUserDTO } from "@/lib/user-store";
 import { Fretboard24 } from "@/components/Fretboard24";
 import { ChordLibrary } from "@/components/ChordLibrary";
 import { CurriculumSection } from "@/components/CurriculumSection";
 import { AlphaTabStudio } from "@/components/AlphaTabStudio";
+import { UserManagementSection } from "@/components/UserManagementSection";
 
-type ActiveTab = "practice" | "curriculum" | "alphatab";
+type ActiveTab = "practice" | "curriculum" | "alphatab" | "users";
 
-export function GuitarStudioClient() {
+interface GuitarStudioClientProps {
+  currentUser: PublicUserDTO;
+}
+
+export function GuitarStudioClient({ currentUser }: GuitarStudioClientProps) {
+  const router = useRouter();
+  const isTeacher = currentUser.role === "teacher";
+
   const [activeTab, setActiveTab] = useState<ActiveTab>("practice");
   const [tone, setTone] = useState<GuitarTone>("clean");
   const [selectedChord, setSelectedChord] = useState<ChordDefinition>(CHORDS[0]);
@@ -44,27 +64,44 @@ export function GuitarStudioClient() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Minimalist Warm Beige Header */}
       <header className="sticky top-0 z-30 border-b border-[#E4D9C7] bg-[#F6F1E7]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2C251E] text-[#F6F1E7] shadow-2xs">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2C251E] text-[#F6F1E7] shadow-2xs">
               <Music2 className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-[#2C251E]">
+              <h1 className="text-sm sm:text-base font-bold tracking-tight text-[#2C251E]">
                 Guitar Điện Studio
               </h1>
-              <p className="text-xs text-[#74675A]">
-                Cần đàn 24 phím · Hợp âm 12 giọng · Giáo trình &amp; VexFlow
-              </p>
+              <div className="flex items-center gap-1.5 text-[11px] text-[#74675A]">
+                <span className="font-medium text-[#2C251E]">
+                  {currentUser.name}
+                </span>
+                <span>·</span>
+                <span
+                  className={`inline-flex items-center gap-0.5 font-semibold ${
+                    isTeacher ? "text-[#9C522B]" : "text-[#6E6256]"
+                  }`}
+                >
+                  {isTeacher && <ShieldCheck className="h-3 w-3" />}
+                  {isTeacher ? "Giáo viên" : "Học viên"}
+                </span>
+              </div>
             </div>
           </div>
 
           {/* Main Navigation Tabs */}
-          <nav className="flex flex-wrap items-center rounded-xl border border-[#DDD0BC] bg-[#EDE4D5] p-1 text-xs sm:text-sm">
+          <nav className="flex flex-wrap items-center rounded-xl border border-[#DDD0BC] bg-[#EDE4D5] p-1 text-xs">
             <button
               type="button"
               onClick={() => setActiveTab("practice")}
@@ -74,7 +111,7 @@ export function GuitarStudioClient() {
                   : "text-[#6E6256] hover:text-[#2C251E]"
               }`}
             >
-              <Guitar className="h-4 w-4 text-[#B5653B]" />
+              <Guitar className="h-3.5 w-3.5 text-[#B5653B]" />
               Phòng tập
             </button>
             <button
@@ -86,8 +123,8 @@ export function GuitarStudioClient() {
                   : "text-[#6E6256] hover:text-[#2C251E]"
               }`}
             >
-              <BookOpen className="h-4 w-4 text-[#B5653B]" />
-              Giáo trình &amp; VexFlow
+              <BookOpen className="h-3.5 w-3.5 text-[#B5653B]" />
+              Giáo trình
             </button>
             <button
               type="button"
@@ -98,21 +135,32 @@ export function GuitarStudioClient() {
                   : "text-[#6E6256] hover:text-[#2C251E]"
               }`}
             >
-              <FileMusic className="h-4 w-4 text-[#B5653B]" />
+              <FileMusic className="h-3.5 w-3.5 text-[#B5653B]" />
               Tab Guitar Pro
             </button>
+            {isTeacher && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("users")}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition ${
+                  activeTab === "users"
+                    ? "bg-[#FCF9F3] text-[#2C251E] shadow-2xs"
+                    : "text-[#6E6256] hover:text-[#2C251E]"
+                }`}
+              >
+                <Users className="h-3.5 w-3.5 text-[#B5653B]" />
+                Học viên
+              </button>
+            )}
           </nav>
 
-          {/* Electric Guitar Amp Tone Switcher */}
+          {/* Right: Amp Tone Switcher + Logout */}
           <div className="flex items-center gap-2">
-            <span className="hidden md:inline text-xs font-medium text-[#74675A]">
-              Âm sắc:
-            </span>
             <div className="flex items-center rounded-xl border border-[#DDD0BC] bg-[#EDE4D5] p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setTone("clean")}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition ${
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium transition ${
                   tone === "clean"
                     ? "bg-[#FCF9F3] text-[#2C251E] shadow-2xs"
                     : "text-[#6E6256] hover:text-[#2C251E]"
@@ -124,16 +172,26 @@ export function GuitarStudioClient() {
               <button
                 type="button"
                 onClick={() => setTone("overdrive")}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition ${
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium transition ${
                   tone === "overdrive"
                     ? "bg-[#FCF9F3] text-[#2C251E] shadow-2xs"
                     : "text-[#6E6256] hover:text-[#2C251E]"
                 }`}
               >
                 <Zap className="h-3.5 w-3.5 text-[#B5653B]" />
-                Overdrive
+                OD
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Đăng xuất"
+              className="flex items-center gap-1 rounded-xl border border-[#DDD0BC] bg-[#FCF9F3] px-2.5 py-1.5 text-xs font-semibold text-[#5D5146] hover:border-[#B5653B] hover:text-[#2C251E] transition"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Đăng xuất</span>
+            </button>
           </div>
         </div>
       </header>
@@ -156,34 +214,14 @@ export function GuitarStudioClient() {
         ) : activeTab === "curriculum" ? (
           <CurriculumSection
             tone={tone}
+            isTeacher={isTeacher}
             onJumpToChord={handleJumpToChordFromLesson}
           />
-        ) : (
+        ) : activeTab === "alphatab" ? (
           <AlphaTabStudio />
-        )}
-
-        {/* Compact Roadmap Footer Card */}
-        <section className="rounded-2xl border border-[#E4D9C7] bg-[#EFE7D8]/70 px-5 py-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#74675A]">
-              Lộ trình phát triển
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-[#2C251E] px-3 py-1 font-medium text-[#FCF9F3]">
-                Phiên 1: Cần đàn 24 phím &amp; Hợp âm ✓
-              </span>
-              <span className="rounded-full bg-[#2C251E] px-3 py-1 font-medium text-[#FCF9F3]">
-                Phiên 2: Giáo trình (Neon DB) &amp; VexFlow ✓
-              </span>
-              <span className="rounded-full bg-[#B5653B] px-3 py-1 font-medium text-[#FCF9F3]">
-                Phiên 3: Tab Guitar Pro (alphaTab) &amp; Đồng bộ YouTube ✓
-              </span>
-              <span className="rounded-full border border-[#D8CBB6] bg-[#FCF9F3] px-3 py-1 text-[#6E6256]">
-                Phiên 4: Luyện tai &amp; Backing Track AI
-              </span>
-            </div>
-          </div>
-        </section>
+        ) : isTeacher ? (
+          <UserManagementSection currentUserId={currentUser.id} />
+        ) : null}
       </main>
     </div>
   );

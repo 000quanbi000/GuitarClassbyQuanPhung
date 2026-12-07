@@ -21,11 +21,13 @@ import { VexFlowStaff } from "@/components/VexFlowStaff";
 
 interface CurriculumSectionProps {
   tone: GuitarTone;
+  isTeacher: boolean;
   onJumpToChord: (chord: ChordDefinition) => void;
 }
 
 export function CurriculumSection({
   tone,
+  isTeacher,
   onJumpToChord,
 }: CurriculumSectionProps) {
   const [courses, setCourses] = useState<CourseWithLessonsDTO[]>([]);
@@ -214,29 +216,31 @@ export function CurriculumSection({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setTeacherMode((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition ${
-              teacherMode
-                ? "bg-[#2C251E] text-[#FCF9F3]"
-                : "bg-[#B5653B] text-[#FCF9F3] hover:bg-[#9C522B]"
-            }`}
-          >
-            {teacherMode ? (
-              <>
-                <BookOpen className="h-4 w-4" />
-                Xem như Học sinh
-              </>
-            ) : (
-              <>
-                <PenLine className="h-4 w-4" />
-                Soạn bài (Giáo viên)
-              </>
-            )}
-          </button>
-        </div>
+        {isTeacher && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTeacherMode((v) => !v)}
+              className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition ${
+                teacherMode
+                  ? "bg-[#2C251E] text-[#FCF9F3]"
+                  : "bg-[#B5653B] text-[#FCF9F3] hover:bg-[#9C522B]"
+              }`}
+            >
+              {teacherMode ? (
+                <>
+                  <BookOpen className="h-4 w-4" />
+                  Xem như Học sinh
+                </>
+              ) : (
+                <>
+                  <PenLine className="h-4 w-4" />
+                  Soạn bài (Giáo viên)
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       {feedback && (
@@ -255,17 +259,19 @@ export function CurriculumSection({
               <span className="text-xs font-semibold uppercase tracking-wider text-[#74675A]">
                 Danh sách khóa học ({courses.length})
               </span>
-              <button
-                type="button"
-                onClick={() => setShowNewCourse((v) => !v)}
-                className="flex items-center gap-1 rounded-lg border border-[#D8CBB6] bg-[#F6EFE2] px-2.5 py-1 text-xs font-semibold text-[#2C251E] hover:border-[#B5653B] transition"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Thêm khóa
-              </button>
+              {isTeacher && (
+                <button
+                  type="button"
+                  onClick={() => setShowNewCourse((v) => !v)}
+                  className="flex items-center gap-1 rounded-lg border border-[#D8CBB6] bg-[#F6EFE2] px-2.5 py-1 text-xs font-semibold text-[#2C251E] hover:border-[#B5653B] transition"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Thêm khóa
+                </button>
+              )}
             </div>
 
-            {showNewCourse && (
+            {isTeacher && showNewCourse && (
               <form
                 onSubmit={handleCreateCourse}
                 className="mb-4 rounded-xl border border-[#DFC9AE] bg-[#F6EFE2] p-3 space-y-2.5"
@@ -395,8 +401,8 @@ export function CurriculumSection({
             )}
           </div>
 
-          {/* Neon Quick Setup Hint when in Demo Mode */}
-          {storageMode === "demo" && (
+          {/* Neon Quick Setup Hint when in Demo Mode (Teacher only) */}
+          {isTeacher && storageMode === "demo" && (
             <div className="rounded-2xl border border-[#DFC9AE] bg-[#F5EAD8] p-4 text-xs text-[#5A493A] space-y-1.5">
               <div className="font-semibold text-[#8E4B28]">
                 Kết nối Neon PostgreSQL (khi đẩy lên Vercel):
@@ -421,7 +427,7 @@ export function CurriculumSection({
 
         {/* Right Panel: Student Lesson Viewer OR Teacher Lesson Composer */}
         <div className="lg:col-span-8">
-          {teacherMode ? (
+          {isTeacher && teacherMode ? (
             <form
               onSubmit={handleCreateLesson}
               className="rounded-2xl border border-[#E4D9C7] bg-[#FCF9F3] p-5 sm:p-6 space-y-4"
@@ -601,14 +607,16 @@ export function CurriculumSection({
                     </p>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteLesson(activeLesson.id)}
-                  title="Xóa bài giảng này"
-                  className="rounded-lg border border-[#E6DCCB] p-2 text-[#8C7E70] hover:border-[#C97C63] hover:text-[#9E3E24] transition"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                {isTeacher && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteLesson(activeLesson.id)}
+                    title="Xóa bài giảng này"
+                    className="rounded-lg border border-[#E6DCCB] p-2 text-[#8C7E70] hover:border-[#C97C63] hover:text-[#9E3E24] transition"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
 
               {/* Linked Chords — click to jump directly to Chord + 24-fret board */}
